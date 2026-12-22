@@ -1,2 +1,2 @@
 # CubaMercado
-Ventas
+plataforma de anuncios y mercados digital para toda cuba 
