@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CubaMercado</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f2;color:#26352c}
+header{background:#075b3b;color:white;padding:18px 15px}
+.logo{font-size:27px;font-weight:bold}
+.logo span{color:#b9e6a5}
+header p{margin:5px 0 12px;font-size:13px}
+input,select,textarea,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ccc;font-size:15px}
+button{background:#087747;color:white;border:0;font-weight:bold;cursor:pointer}
+main{padding:14px;max-width:750px;margin:auto}
+h2{color:#075b3b}
+.banner{background:#dcebdc;border-radius:12px;overflow:hidden;margin:12px 0}
+.banner img{width:100%;height:160px;object-fit:cover}
+.banner div{padding:12px}
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.categories button{background:white;color:#075b3b;border:1px solid #b9d6c3}
+.card{background:white;padding:12px;border-radius:12px;margin:12px 0;box-shadow:0 2px 6px #0001}
+.product{display:flex;gap:12px;align-items:center}
+.product img{width:105px;height:95px;object-fit:cover;border-radius:8px}
+.price{color:#087747;font-size:19px;font-weight:bold}
+.small{font-size:12px;color:#66736a}
+.hidden{display:none}
+footer{text-align:center;padding:25px;color:#66736a;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">Cuba<span>Mercado</span></div>
+ <p>Compra, vende y encuentra lo que necesitas en Cuba.</p>
+ <input id="buscar" placeholder="¿Qué estás buscando?" oninput="mostrarAnuncios()">
+</header>
+
+<main>
+ <section class="card">
+  <h2>Tu localidad</h2>
+  <select id="provincia" onchange="cargarMunicipios()">
+   <option value="">Selecciona tu provincia</option>
+   <option>La Habana</option><option>Artemisa</option><option>Mayabeque</option>
+   <option>Matanzas</option><option>Villa Clara</option><option>Cienfuegos</option>
+   <option>Sancti Spíritus</option><option>Ciego de Ávila</option>
+   <option>Camagüey</option><option>Las Tunas</option><option>Holguín</option>
+   <option>Granma</option><option>Santiago de Cuba</option><option>Guantánamo</option>
+   <option>Pinar del Río</option><option>Isla de la Juventud</option>
+  </select>
+  <select id="municipio"><option>Selecciona tu municipio</option></select>
+ </section>
+
+ <section class="banner">
+  <img id="fotoLocal" src="https://images.unsplash.com/photo-1500759285222-a95626b934cb?w=900" alt="Cuba">
+  <div><b id="tituloLocal">Descubre Cuba</b><br><span class="small">Anuncios de tu provincia y municipio.</span></div>
+ </section>
+
+ <h2>Categorías</h2>
+ <div class="categories">
+  <button onclick="filtrar('Todos')">Todos</button>
+  <button onclick="filtrar('Electrónica')">Electrónica</button>
+  <button onclick="filtrar('Hogar')">Hogar</button>
+  <button onclick="filtrar('Ropa')">Ropa</button>
+  <button onclick="filtrar('Vehículos')">Vehículos</button>
+  <button onclick="filtrar('Servicios')">Servicios</button>
+ </div>
+
+ <h2>Anuncios recientes</h2>
+ <div id="anuncios"></div>
+
+ <section class="card">
+  <h2>Publicar un anuncio</h2>
+  <input id="nombre" placeholder="Nombre del producto">
+  <textarea id="descripcion" placeholder="Describe tu producto"></textarea>
+  <input id="precio" type="number" placeholder="Precio">
+  <select id="categoria">
+   <option>Electrónica</option><option>Hogar</option><option>Ropa</option>
+   <option>Vehículos</option><option>Servicios</option>
+  </select>
+  <input id="telefono" placeholder="Teléfono de contacto">
+  <label>Foto del producto</label>
+  <input id="foto" type="file" accept="image/*">
+  <p class="small">Esta versión es una demostración. No introduzcas datos personales reales ni fotos de carnets.</p>
+  <button onclick="publicar()">Publicar anuncio de prueba</button>
+  <p id="resultado"></p>
+ </section>
+
+ <section class="card">
+  <h2>Seguridad y denuncias</h2>
+  <p>¿Encontraste un anuncio sospechoso? Puedes reportarlo para revisión.</p>
+  <select id="motivo">
+   <option>Precio engañoso</option><option>Posible estafa</option>
+   <option>Producto falso</option><option>Anuncio engañoso</option>
+  </select>
+  <textarea id="detalle" placeholder="Explica qué ocurrió"></textarea>
+  <button onclick="denunciar()">Enviar denuncia de prueba</button>
+  <p id="denunciaResultado"></p>
+ </section>
+</main>
+
+<footer>CubaMercado · Plataforma en fase de prueba</footer>
+
+<script>
+let lista=[
+ {nombre:"Teléfono móvil",precio:"150",categoria:"Electrónica",descripcion:"Teléfono en buen estado",foto:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400"},
+ {nombre:"Juego de muebles",precio:"250",categoria:"Hogar",descripcion:"Muebles para la casa",foto:"https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400"},
+ {nombre:"Ropa nueva",precio:"20",categoria:"Ropa",descripcion:"Diferentes modelos",foto:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=400"}
+];
+let categoriaActiva="Todos";
+function mostrarAnuncios(){
+ let texto=document.getElementById("buscar").value.toLowerCase();
+ let cont=document.getElementById("anuncios");
+ cont.innerHTML="";
+ lista.filter(a=>(categoriaActiva==="Todos"||a.categoria===categoriaActiva)&&a.nombre.toLowerCase().includes(texto)).forEach(a=>{
+  cont.innerHTML+=`<div class="card product"><img src="${a.foto}"><div><b>${a.nombre}</b><p class="small">${a.descripcion}</p><div class="price">${a.precio} USD</div><span class="small">${a.categoria}</span></div></div>`;
+ });
+ if(!cont.innerHTML)cont.innerHTML="<p>No hay anuncios en esta búsqueda.</p>";
+}
+function filtrar(c){categoriaActiva=c;mostrarAnuncios()}
+function publicar(){
+ let n=document.getElementById("nombre").value;
+ let d=document.getElementById("descripcion").value;
+ let p=document.getElementById("precio").value;
+ let c=document.getElementById("categoria").value;
+ let f=document.getElementById("foto").files[0];
+ if(!n||!d||!p){alert("Completa nombre, descripción y precio.");return}
+ let imagen=f?URL.createObjectURL(f):"https://images.unsplash.com/photo-1560393464-5c69a73c5770?w=400";
+ lista.unshift({nombre:n,descripcion:d,precio:p,categoria:c,foto:imagen});
+ mostrarAnuncios();
+ document.getElementById("resultado").innerText="Anuncio añadido a esta demostración.";
+ document.getElementById("nombre").value="";
+ document.getElementById("descripcion").value="";
+ document.getElementById("precio").value="";
+}
+function denunciar(){
+ if(!document.getElementById("detalle").value){alert("Describe el motivo de la denuncia.");return}
+ document.getElementById("denunciaResultado").innerText="Denuncia de prueba recibida. En una versión real sería revisada por el equipo.";
+}
+function cargarMunicipios(){
+ let p=document.getElementById("provincia").value;
+ let municipios={
+ "La Habana":["Playa","Plaza de la Revolución","Centro Habana","Habana Vieja","Marianao","Boyeros","Diez de Octubre","Cerro","Arroyo Naranjo","La Lisa","Guanabacoa","Regla","Cotorro","San Miguel del Padrón","Habana del Este"],
+ "Artemisa":["Artemisa","Bauta","Guanajay","Güira de Melena","Mariel","San Antonio de los Baños","Alquízar","Caimito","Bahía Honda","Candelaria","San Cristóbal"],
+ "Mayabeque":["San José de las Lajas","Güines","Melena del Sur","Batabanó","Quivicán","Nueva Paz","Jaruco","Santa Cruz del Norte","Bejucal","Madruga","San Nicolás"],
+ "Matanzas":["Matanzas","Cárdenas","Varadero","Colón","Jovellanos","Jagüey Grande","Pedro Betancourt","Unión de Reyes","Perico","Martí","Los Arabos","Calimete","Limonar","Ciénaga de Zapata"],
+ "Villa Clara":["Santa Clara","Remedios","Caibarién","Camajuaní","Placetas","Sagua la Grande","Encrucijada","Ranchuelo","Manicaragua","Corralillo","Quemado de Güines","Santo Domingo","Cifuentes"],
+ "Cienfuegos":["Cienfuegos","Palmira","Cruces","Rodas","Abreus","Aguada de Pasajeros","Lajas","Cumanayagua"],
+ "Sancti Spíritus":["Sancti Spíritus","Trinidad","Cabaiguán","Yaguajay","Jatibonico","Fomento","Taguasco","La Sierpe"],
+ "Ciego de Ávila":["Ciego de Ávila","Morón","Venezuela","Baraguá","Chambas","Florencia","Majagua","Primero de Enero","Bolivia","Ciro Redondo"],
+ "Camagüey":["Camagüey","Florida","Nuevitas","Guáimaro","Vertientes","Santa Cruz del Sur","Esmeralda","Sibanicú","Jimaguayú","Minas","Najasa","Sierra de Cubitas"],
+ "Las Tunas":["Las Tunas","Puerto Padre","Amancio","Colombia","Jobabo","Majibacoa","Manatí","Jesús Menéndez"],
+ "Holguín":["Holguín","Banes","Moa","Mayarí","Gibara","Antilla","Báguanos","Cacocum","Calixto García","Cueto","Frank País","Rafael Freyre","Sagua de Tánamo","Urbano Noris"],
+ "Granma":["Bayamo","Manzanillo","Jiguaní","Niquero","Media Luna","Campechuela","Bartolomé Masó","Buey Arriba","Guisa","Yara","Pilón","Río Cauto","Cauto Cristo"],
+ "Santiago de Cuba":["Santiago de Cuba","Palma Soriano","Contramaestre","San Luis","Songo-La Maya","II Frente","III Frente","Guamá","Mella"],
+ "Guantánamo":["Guantánamo","Baracoa","Maisí","Imías","Yateras","Manuel Tames","Caimanera","Niceto Pérez","San Antonio del Sur","El Salvador"],
+ "Pinar del Río":["Pinar del Río","Viñales","Consolación del Sur","Los Palacios","San Juan y Martínez","San Luis","Guane","Mantua","Minas de Matahambre","La Palma"],
+ "Isla de la Juventud":["Nueva Gerona"]
+ };
+ let m=document.getElementById("municipio");
+ m.innerHTML='<option value="">Selecciona tu municipio</option>';
+ (municipios[p]||[]).forEach(x=>m.innerHTML+=`<option>${x}</option>`);
+ document.getElementById("tituloLocal").innerText=p||"Descubre Cuba";
+}
+mostrarAnuncios();
+</script>
+</body>
+</html>
